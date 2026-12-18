@@ -1,0 +1,64 @@
+<?php
+declare(strict_types=1);
+
+namespace Bungalows;
+
+/**
+ * Vérifications d'une demande de séjour (règles R1 à R4).
+ * Chaque fonction retourne 1 si la règle est respectée, 0 sinon.
+ */
+final class Demande
+{
+    /** R1 : vraies dates, arrivée pas dans le passé (le jour même est permis), départ strictement après l'arrivée. */
+    public static function verifierDate(array $demande, string $jour): int
+    {
+        // Les tests null passent AVANT tout appel à ecartJours (qui plante sur une date invalide)
+        if (Dates::lire($demande['arrivee']) === null
+            || Dates::lire($demande['depart']) === null
+            || Dates::lire($jour) === null) {
+            return 0;
+        }
+
+        // Arrivée dans le passé : écart négatif entre le jour et l'arrivée
+        if (Dates::ecartJours($jour, $demande['arrivee']) < 0) {
+            return 0;
+        }
+
+        // Départ strictement après l'arrivée : écart d'au moins 1 jour
+        if (Dates::ecartJours($demande['arrivee'], $demande['depart']) < 1) {
+            return 0;
+        }
+
+        return 1;
+    }
+
+    /** R3 : adultes + enfants/2 (arrondi supérieur) ne dépasse pas la capacité du bungalow. */
+    public static function verifierCapacite(array $demande): int
+    {
+        $db = Base::ouvrir();
+        $stmt = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+        $stmt->execute(['id' => $demande['id_bungalow']]);
+        $bungalow = $stmt->fetch();
+
+        if ($bungalow === false) { // bungalow inexistant
+            return 0;
+        }
+
+        $personnes = $demande['adultes'] + (int) ceil($demande['enfants'] / 2);
+        return $personnes > (int) $bungalow['capacite'] ? 0 : 1;
+    }
+
+    /** R4 : au moins un adulte, et 30 nuits au plus. À appeler seulement avec des dates valides. */
+    public static function verifierBesoinAdulte(array $demande): int
+    {
+        if ($demande['adultes'] < 1) {
+            return 0;
+        }
+
+        if (count(Dates::nuits($demande['arrivee'], $demande['depart'])) > 30) {
+            return 0;
+        }
+
+        return 1;
+    }
+}
