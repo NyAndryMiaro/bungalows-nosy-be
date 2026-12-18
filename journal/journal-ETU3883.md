@@ -20,7 +20,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 12:05 | 1 | Verification de disponibilité | `4ef25ba` | Ylang 14→16/01 : refus ; 16→18/01 : ok ; Vanille 02→04/03 : refus | Corrigé `Base0000` -> `Base` et colonnes SQLite |
 | 2 | 18/12 12:56 | 2 | Remise longue durée (R8) | `43c6ad5` | 6→0%, 7→10%, 14→15% | |
-| 3 | 18/12 13:30 | 2 | Remise de fidélité (R9) | `<hash7>` | faly@exemple.mg : 8%, rakoto@exemple.mg : 5%, haute saison : 0% | Email normalisé (`LOWER(TRIM)`), `dateJour` en paramètre |
+| 3 | 18/12 13:30 | 2 | Remise de fidélité (R9) | `67d8171` | faly@exemple.mg : 8%, rakoto@exemple.mg : 5%, haute saison : 0% | Email normalisé (`LOWER(TRIM)`), `dateJour` en paramètre |
+| 4 | 18/12 13:19 | 2 | Remise sans cumul (R10) | \` | C: 10% LD, D: 8% fid, E: 0% | |`
 
 ## Relectures croisées
 

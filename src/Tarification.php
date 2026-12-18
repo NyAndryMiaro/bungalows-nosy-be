@@ -39,4 +39,33 @@ final class Tarification
 
         return -intdiv(-$valeur + $moitie, $diviseur);
     }
+
+    /**
+     * Retourne [type, pourcentage] pour la remise retenue (R10).
+     * Types possibles : 'aucune', 'longue_duree', 'fidelite'.
+     *
+     * @return array{0: string, 1: int}
+     */
+    public static function meilleureRemise(int $longueDureePct, int $fidelitePct): array
+    {
+        if ($longueDureePct <= 0 && $fidelitePct <= 0) {
+            return ['aucune', 0];
+        }
+
+        if ($longueDureePct >= $fidelitePct) {
+            return ['longue_duree', $longueDureePct];
+        }
+
+        return ['fidelite', $fidelitePct];
+    }
+
+    public static function montantRemise(int $sousTotal, int $pourcentage): int
+    {
+        if ($sousTotal <= 0 || $pourcentage <= 0) {
+            return 0;
+        }
+
+        return self::arrondirDivision($sousTotal * $pourcentage, 100);
+    }
+
 }
