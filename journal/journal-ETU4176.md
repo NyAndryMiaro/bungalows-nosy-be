@@ -24,6 +24,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 4 | 18/12 14h12 | 2 | Prix par saison | `ba22ef9` | | |
 | 5  |  18/12 14h23 | 2  |  Prix par weekend | `6de46ca` | | |
 | 6  |  18/12 14h32 | 2  | Sejour inclus : nombres de nuits minimals  | `77a4e5c` | | |
+| 7  | 18/12 15h32 | 3 | Annulation | `e4d6751` | | |
  
 ## Relectures croisées
 
