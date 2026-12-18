@@ -17,7 +17,7 @@ final class Devis
     public static function calculer(array $demande, string $jour, ?PDO $db = null): array
     {
         $pdo = $db ?? Base::ouvrir();
-        $prix = self::prixSaison($demande);
+        $prix = self::prixSaison($demande, $pdo);
         $nombreNuits = count($prix['nuits']);
         $sousTotal = $prix['total'];
 
@@ -63,10 +63,10 @@ final class Devis
      * Retourne ['bungalow' => nom, 'nuits' => [[nuit, saison, % saison, prix, % week-end], ...], 'total' => int].
      * À appeler avec une demande dont les dates sont déjà validées.
      */
-    public static function prixSaison(array $demande): array
+    public static function prixSaison(array $demande, ?PDO $db = null): array
     {
-        $db = Base::ouvrir();
-        $stmt = $db->prepare('SELECT nom, prix_base FROM bungalow WHERE id = :id');
+        $pdo = $db ?? Base::ouvrir();
+        $stmt = $pdo->prepare('SELECT nom, prix_base FROM bungalow WHERE id = :id');
         $stmt->execute(['id' => $demande['id_bungalow']]);
         $bungalow = $stmt->fetch();
         $base = (int) $bungalow['prix_base'];
