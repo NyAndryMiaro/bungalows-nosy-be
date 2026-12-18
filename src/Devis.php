@@ -6,8 +6,8 @@ namespace Bungalows;
 final class Devis
 {
     /**
-     * R5 : prix de chaque nuit selon la saison (sans week-end ni remise pour l'instant).
-     * Retourne ['bungalow' => nom, 'nuits' => [[nuit, saison, pourcentage, prix], ...], 'total' => int].
+     * R5 + R6 : prix de chaque nuit selon la saison et le week-end (sans remise pour l'instant).
+     * Retourne ['bungalow' => nom, 'nuits' => [[nuit, saison, % saison, prix, % week-end], ...], 'total' => int].
      * À appeler avec une demande dont les dates sont déjà validées.
      */
     public static function prixSaison(array $demande): array
@@ -22,15 +22,25 @@ final class Devis
         $nuits = [];
         $total = 0;
         foreach (Dates::nuits($demande['arrivee'], $demande['depart']) as $nuit) {
-            // 2. Saison de la nuit, puis prix = base × pourcentage / 100, arrondi à l'ariary le plus proche
+            // 2. Saison (R5) et week-end (R6) de la nuit
             [$saison, $pourcentage] = self::saison($nuit);
-            $prix = intdiv($base * $pourcentage + 50, 100);
+            $weekend = self::prixWeekend($nuit);
 
-            $nuits[] = [$nuit, $saison, $pourcentage, $prix];
+            // R6 : base × saison% × week-end% / 10 000, arrondi à l'ariary le plus proche (0,5 vers le haut).
+            // Un seul arrondi, à la fin : on ne arrondit pas le prix de saison avant d'appliquer le week-end.
+            $prix = intdiv($base * $pourcentage * $weekend + 5000, 10000);
+
+            $nuits[] = [$nuit, $saison, $pourcentage, $prix, $weekend];
             $total += $prix;
         }
 
         return ['bungalow' => (string) $bungalow['nom'], 'nuits' => $nuits, 'total' => $total];
+    }
+
+    public static function prixWeekend(string $nuit): int
+    {
+        $jourSemaine = (int) Dates::lire($nuit)->format('N'); // 1 = lundi ... 5 = vendredi, 6 = samedi, 7 = dimanche
+        return ($jourSemaine === 5 || $jourSemaine === 6) ? 120 : 100;
     }
 
     /** Saison d'une nuit « AAAA-MM-JJ » : [nom, pourcentage]. Bornes incluses. */
