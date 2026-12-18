@@ -20,11 +20,11 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 12h46 | 1 | Verification des dates (R1) | `def4f16` | | |
 | 2 | 18/12 12h59 | 1 | Verification de la capacite (R3)  | `76a1fa0` | | |
-| 3 | 18/12 13h21 | 1 | Verification de la presence d'un adulte pour les sejours de plus de 30 nuits | `bf35887` | | |
-| 4 | 18/12 14h12 | 2 | Prix par saison | `ba22ef9` | | |
-| 5  |  18/12 14h23 | 2  |  Prix par weekend | `6de46ca` | | |
-| 6  |  18/12 14h32 | 2  | Sejour inclus : nombres de nuits minimals  | `77a4e5c` | | |
-| 7  | 18/12 15h32 | 3 | Annulation | `e4d6751` | | |
+| 3 | 18/12 13h21 | 1 | Verification de la presence d'un adulte pour les sejours de plus de 30 nuits (R4) | `bf35887` | | |
+| 4 | 18/12 14h12 | 2 | Prix par saison (R5)| `ba22ef9` | | |
+| 5  |  18/12 14h23 | 2  |  Prix par weekend(R6) | `6de46ca` | | |
+| 6  |  18/12 14h32 | 2  | Sejour inclus : nombres de nuits minimals(R7)  | `77a4e5c` | | |
+| 7  | 18/12 15h32 | 3 | Annulation(R13 - R14) | `e4d6751` | | |
  
 ## Relectures croisées
 
