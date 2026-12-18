@@ -3,50 +3,62 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
-use Bungalows\Dates;
-use Bungalows\Base;
-
 /**
- * Outils de dates fournis aux étudiants. Toutes les dates sont des chaînes « AAAA-MM-JJ ».
+ * Vérifications d'une demande de séjour (règles R1 à R4).
+ * Chaque fonction retourne 1 si la règle est respectée, 0 sinon.
  */
 final class Demande
 {
-    public static function verifierDate($demande){
-        $arrivee = Dates::lire($demande['arrivee']);
-        $depart = Dates::lire($demande['depart']) ;
-        $ecart = Dates::ecartJours($demande['depart'], $demande['arrivee']);
+    /** R1 : vraies dates, arrivée pas dans le passé (le jour même est permis), départ strictement après l'arrivée. */
+    public static function verifierDate(array $demande, string $jour): int
+    {
+        // Les tests null passent AVANT tout appel à ecartJours (qui plante sur une date invalide)
+        if (Dates::lire($demande['arrivee']) === null
+            || Dates::lire($demande['depart']) === null
+            || Dates::lire($jour) === null) {
+            return 0;
+        }
 
-        if($arrivee == null){
+        // Arrivée dans le passé : écart négatif entre le jour et l'arrivée
+        if (Dates::ecartJours($jour, $demande['arrivee']) < 0) {
             return 0;
         }
-        if( $depart == null){
+
+        // Départ strictement après l'arrivée : écart d'au moins 1 jour
+        if (Dates::ecartJours($demande['arrivee'], $demande['depart']) < 1) {
             return 0;
         }
-        if($ecart > 0){
-            return 0;
-        }
+
         return 1;
     }
 
-    public static function verifierCapacite($demande){
+    /** R3 : adultes + enfants/2 (arrondi supérieur) ne dépasse pas la capacité du bungalow. */
+    public static function verifierCapacite(array $demande): int
+    {
         $db = Base::ouvrir();
-        $query = 'SELECT * FROM bungalow WHERE id = '. $demande['id_bungalow'];
-        $bungalow = $db->query($query)->fetchAll();
-        $capacite =  $bungalow[0]['capacite'];
-        $personnes = $demande['adultes']+ floor($demande['enfants']/2); 
-        if($personnes > $capacite){
+        $stmt = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+        $stmt->execute(['id' => $demande['id_bungalow']]);
+        $bungalow = $stmt->fetch();
+
+        if ($bungalow === false) { // bungalow inexistant
             return 0;
         }
-        return 1;
+
+        $personnes = $demande['adultes'] + (int) ceil($demande['enfants'] / 2);
+        return $personnes > (int) $bungalow['capacite'] ? 0 : 1;
     }
 
-    public static function verifierBesoinAdulte($demande) {
-        $nuits = Dates::nuits($demande['arrivee'], $demande['depart']);
-        if(sizeof($nuits) > 30 ){ 
-            if($demande['adultes'] == 0){
-                return 0; 
-            }
+    /** R4 : au moins un adulte, et 30 nuits au plus. À appeler seulement avec des dates valides. */
+    public static function verifierBesoinAdulte(array $demande): int
+    {
+        if ($demande['adultes'] < 1) {
+            return 0;
         }
+
+        if (count(Dates::nuits($demande['arrivee'], $demande['depart'])) > 30) {
+            return 0;
+        }
+
         return 1;
     }
 }

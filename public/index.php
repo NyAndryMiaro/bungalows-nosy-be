@@ -51,23 +51,48 @@ function jourDuFormulaire(): string
     $jour = (string) (Flight::request()->data->jour ?: Flight::request()->query->jour);
     return $jour !== '' ? $jour : date('Y-m-d');
 }
+
+/** Vérifie toutes les règles et affiche les erreurs dans la section « Résultat ». */
 function calculerDevis(): void
 {
     $demande = demande();
-    if(Demande::verifierDate($demande) == 0 ){
-        echo "Date inexistant/ champs vides/ date arrive est apres la date de depart";
-        return;
+    $jour = jourDuFormulaire();
+    $erreurs = [];
+
+    // Les dates d'abord : certaines vérifications parcourent les nuits et en dépendent
+    $datesOk = Demande::verifierDate($demande, $jour) === 1;
+    if (!$datesOk) {
+        $erreurs[] = "Dates invalides : date inexistante, champ vide, arrivée dans le passé ou départ pas après l'arrivée.";
     }
-    if(Demande::verifierCapacite($demande) == 0){
-        echo "Capacite insuffisante";
-        return;
+
+    // Capacité : indépendante des dates, toujours vérifiée
+    if (Demande::verifierCapacite($demande) === 0) {
+        $erreurs[] = "Capacité insuffisante (ou bungalow inexistant).";
     }
-    if(Demande::verifierBesoinAdulte($demande)== 0){
-        echo "Il faut un adulte pour les sejours de plus de 30 nuits";
+
+    // Vérifications qui ont besoin de dates valides
+    if ($datesOk) {
+        if (Demande::verifierBesoinAdulte($demande) === 0) {
+            $erreurs[] = "Il faut au moins un adulte, et le séjour ne peut pas dépasser 30 nuits.";
+        }
+        if (!verifierDisponibilite($demande['id_bungalow'], $demande['arrivee'], $demande['depart'])) {
+            $erreurs[] = "Le bungalow n'est pas disponible sur cette période (réservation confirmée ou fermeture).";
+        }
+    }
+
+    if ($erreurs !== []) {
+        page([
+            'saisie' => $demande,
+            'resultat' => ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => false],
+        ]);
         return;
     }
 
-    Flight::render('devis');
+    // Tout est valide (le calcul du devis viendra ici plus tard)
+    page([
+        'saisie' => $demande,
+        'message' => ['type' => 'ok', 'texte' => 'Toutes les vérifications sont passées.'],
+    ]);
 }
 
 function verifierDisponibilite(
@@ -78,7 +103,7 @@ function verifierDisponibilite(
     ?\PDO $db = null
 ): bool {
     $pdo = $db ?? Base::ouvrir();
-    $disponibilite = new \Bungalows\Disponibilite($pdo);
+    $disponibilite = new Disponibilite($pdo);
 
     return $disponibilite->estDisponible(
         $bungalowId,
