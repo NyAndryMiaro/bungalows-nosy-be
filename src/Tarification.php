@@ -68,4 +68,17 @@ final class Tarification
         return self::arrondirDivision($sousTotal * $pourcentage, 100);
     }
 
+    public static function taxeSejour(int $adultes, int $nuits): int
+    {
+        if ($adultes < 0 || $nuits < 0) {
+            throw new InvalidArgumentException(
+                "Paramètres invalides pour la taxe de séjour : adultes={$adultes}, nuits={$nuits}"
+            );
+        }
+
+        $nuitsTaxables = min($nuits, 7);
+
+        return 2000 * $adultes * $nuitsTaxables;
+    }
+
 }

@@ -21,7 +21,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 1 | 18/12 12:05 | 1 | Verification de disponibilité | `4ef25ba` | Ylang 14→16/01 : refus ; 16→18/01 : ok ; Vanille 02→04/03 : refus | Corrigé `Base0000` -> `Base` et colonnes SQLite |
 | 2 | 18/12 12:56 | 2 | Remise longue durée (R8) | `43c6ad5` | 6→0%, 7→10%, 14→15% | |
 | 3 | 18/12 13:30 | 2 | Remise de fidélité (R9) | `67d8171` | faly@exemple.mg : 8%, rakoto@exemple.mg : 5%, haute saison : 0% | Email normalisé (`LOWER(TRIM)`), `dateJour` en paramètre |
-| 4 | 18/12 13:19 | 2 | Remise sans cumul (R10) | \` | C: 10% LD, D: 8% fid, E: 0% | |`
+| 4 | 18/12 13:19 | 2 | Remise sans cumul (R10) | `67dd964` | C: 10% LD, D: 8% fid, E: 0% | |`
+| 5 | 18/12 13:38 | 2 | Taxe de séjour (R11) | `<hash7>` | 2 ad. 5n → 20 000 Ar, 2 ad. 10n → 28 000 Ar (plafond 7n) | |
 
 ## Relectures croisées
 
