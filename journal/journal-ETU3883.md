@@ -23,7 +23,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 3 | 18/12 13:30 | 2 | Remise de fidélité (R9) | `67d8171` | faly@exemple.mg : 8%, rakoto@exemple.mg : 5%, haute saison : 0% | Email normalisé (`LOWER(TRIM)`), `dateJour` en paramètre |
 | 4 | 18/12 13:19 | 2 | Remise sans cumul (R10) | `67dd964` | C: 10% LD, D: 8% fid, E: 0% | |`
 | 5 | 18/12 13:38 | 2 | Taxe de séjour (R11) | `c8c2d98` | 2 ad. 5n → 20 000 Ar, 2 ad. 10n → 28 000 Ar (plafond 7n) | |
-| 6 | 18/12 13:41 | 2 | Total et acompte 30% (R12) | `<hash7>` | B: 1 226 800 → 368 040 Ar, D: 881 120 → 264 336 Ar | |
+| 6 | 18/12 13:41 | 2 | Total et acompte 30% (R12) | `0921897` | B: 1 226 800 → 368 040 Ar, D: 881 120 → 264 336 Ar | |
 
 ## Relectures croisées
 
