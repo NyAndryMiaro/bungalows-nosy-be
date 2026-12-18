@@ -23,7 +23,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 2 | 13h34 | Claude Sonnet5.5| Correction de bug dans les verifications de demande| Gardee | `57c47ba` | | |
 | 3 | 14h11 | Claude Sonnet5.5 |  Implementer les fonctions  prixSaison et Saison qui definissent les prix durant l'annee|  `ba22ef9` | gardee | |
 | 4 | 14h23 | Claude Sonnet5.5 | Implementer la fonction proxWeekend() qui definit la regle des prix pour les weekends | `6de46ca` | gardee | |
-| 5 | 14h32 | Claude Sonnet5.5 | Implementer la fonction sejourInclus qui definit la regle de sejour minimale pour les dates precise | `` | gardee | |
+| 5 | 14h32 | Claude Sonnet5.5 | Implementer la fonction sejourInclus qui definit la regle de sejour minimale pour les dates precise | `77a4e5c` | gardee | |
 
 
 ## Bilan personnel (trois à cinq lignes)

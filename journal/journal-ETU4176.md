@@ -23,7 +23,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 3 | 18/12 13h21 | 1 | Verification de la presence d'un adulte pour les sejours de plus de 30 nuits | `bf35887` | | |
 | 4 | 18/12 14h12 | 2 | Prix par saison | `ba22ef9` | | |
 | 5  |  18/12 14h23 | 2  |  Prix par weekend | `6de46ca` | | |
-| 6  |  18/12  | 2  |   | `` | | |
+| 6  |  18/12 14h32 | 2  | Sejour inclus : nombres de nuits minimals  | `77a4e5c` | | |
  
 ## Relectures croisées
 
