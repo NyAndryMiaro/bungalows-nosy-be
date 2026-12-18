@@ -30,8 +30,13 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 ## Réponses aux questions
 
 1. La condition unique qui couvre les 4 cas, deux reservation se chevauchent si l'arrive du premier est avant le depart du deuxieme et l'arrive du deuxieme  est avant le depart du premier
+
 2. Parce qu'une reservation compte les nuits, pas les journées : le client parti le matin ne dort plus là, donc le bungalow est vide / disponible.
 Exemple de la vie reelle: un client part le 14 janvier à 10 h, le client suivant arrive à 14 h pour la nuit du 14. Aucune nuit en commun, donc pas de conflit.
+
+3. `Non cumulable (R10)` : la remise existe bien pour le client, mais on ne peut pas l'additionner à une autre remise ; on garde seulement la plus forte (en C, fidélité 8 % est écartée au profit de longue durée 10 %).
+
+`Non applicable (R9)` : les conditions d'activation ne sont pas réunies, donc la remise ne se déclenche même pas (en E, au moins une nuit est en haute saison, donc fidélité = 0 %).
 
 ## Bogue le plus instructif
 
