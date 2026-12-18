@@ -57,7 +57,10 @@ function calculerDevis(): void
         echo "Date inexistant/ champs vides/ date arrive est apres la date de depart";
         return;
     }
-    // Demande::verifierCapacite($demande);
+    if(Demande::verifierCapacite($demande) == 0){
+        echo "Capacite insuffisante";
+        return;
+    }
 
     var_dump($demande);
 

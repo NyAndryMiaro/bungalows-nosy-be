@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Bungalows;
 
 use Bungalows\Dates;
+use Bungalows\Base;
 
 /**
  * Outils de dates fournis aux étudiants. Toutes les dates sont des chaînes « AAAA-MM-JJ ».
@@ -29,8 +30,13 @@ final class Demande
 
     public static function verifierCapacite($demande){
         $db = Base::ouvrir();
-        $query = 'SELECT * FROM bungalow WHERE id = '+ $demande['id_bungalow'];
-        $bungalow = $db->query('SELECT * FROM bungalow ')->fetchAll();
-        var_dump($bungalow);
+        $query = 'SELECT * FROM bungalow WHERE id = '. $demande['id_bungalow'];
+        $bungalow = $db->query($query)->fetchAll();
+        $capacite =  $bungalow[0]['capacite'];
+        $personnes = $demande['adultes']+ floor($demande['enfants']/2); 
+        if($personnes > $capacite){
+            return 0;
+        }
+        return 1;
     }
 }
