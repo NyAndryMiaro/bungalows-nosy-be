@@ -43,6 +43,12 @@ Exemple de la vie reelle: un client part le 14 janvier à 10 h, le client suivan
 
 `Non applicable (R9)` : les conditions d'activation ne sont pas réunies, donc la remise ne se déclenche même pas (en E, au moins une nuit est en haute saison, donc fidélité = 0 %).
 
+5. Les dates ont des penalites differentes car quand on les annules 13 jours avant, leur penalites sont dans des seuils differentes.
+
+6. Si elle supprimait la ligne avec `DELETE`, elle perdrait l'information de ce qui a ete paye et la date et ne pourrais pas calculer les penalites.
+
+7. Deux clients reservent le bungalow quand il n'y a encore rien inseree dans la base. BEGIN IMMEDIATE empeche la base d'etre ecrite quand une transaction est en cours.
+
 ## Bogue le plus instructif
 
 Cinq lignes : le symptôme, la cause, la correction.
