@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use PDO;
+
 /**
  * Vérifications d'une demande de séjour (règles R1 à R4).
  * Chaque fonction retourne 1 si la règle est respectée, 0 sinon.
@@ -33,10 +35,10 @@ final class Demande
     }
 
     /** R3 : adultes + enfants/2 (arrondi supérieur) ne dépasse pas la capacité du bungalow. */
-    public static function verifierCapacite(array $demande): int
+    public static function verifierCapacite(array $demande, ?PDO $db = null): int
     {
-        $db = Base::ouvrir();
-        $stmt = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+        $pdo = $db ?? Base::ouvrir();
+        $stmt = $pdo->prepare('SELECT capacite FROM bungalow WHERE id = :id');
         $stmt->execute(['id' => $demande['id_bungalow']]);
         $bungalow = $stmt->fetch();
 
@@ -60,5 +62,44 @@ final class Demande
         }
 
         return 1;
+    }
+
+    /**
+     * Tous les contrôles d'une demande (R1 à R4, R2, R7), dans l'ordre d'affichage.
+     *
+     * @return list<string> textes des refus, vide si la demande est acceptable
+     */
+    public static function controler(array $demande, string $jour, ?PDO $db = null): array
+    {
+        $pdo = $db ?? Base::ouvrir();
+        $erreurs = [];
+
+        // Les dates d'abord : certaines vérifications parcourent les nuits et en dépendent
+        $datesOk = self::verifierDate($demande, $jour) === 1;
+        if (!$datesOk) {
+            $erreurs[] = "Dates invalides : date inexistante, champ vide, arrivée dans le passé ou départ pas après l'arrivée.";
+        }
+
+        // Capacité : indépendante des dates, toujours vérifiée
+        if (self::verifierCapacite($demande, $pdo) === 0) {
+            $erreurs[] = "Capacité insuffisante (ou bungalow inexistant).";
+        }
+
+        // Vérifications qui ont besoin de dates valides
+        if ($datesOk) {
+            if (self::verifierBesoinAdulte($demande) === 0) {
+                $erreurs[] = "Il faut au moins un adulte, et le séjour ne peut pas dépasser 30 nuits.";
+            }
+            $disponibilite = new Disponibilite($pdo);
+            if (!$disponibilite->estDisponible($demande['id_bungalow'], $demande['arrivee'], $demande['depart'])) {
+                $erreurs[] = "Le bungalow n'est pas disponible sur cette période (réservation confirmée ou fermeture).";
+            }
+            $minimum = Devis::sejourInclus($demande);
+            if (count(Dates::nuits($demande['arrivee'], $demande['depart'])) < $minimum) {
+                $erreurs[] = "Séjour trop court : {$minimum} nuits minimum pour ces dates.";
+            }
+        }
+
+        return $erreurs;
     }
 }

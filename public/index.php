@@ -6,9 +6,8 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Demande;
-use Bungalows\Disponibilite;
 use Bungalows\Devis;
-use Bungalows\Dates;
+use Bungalows\Reservation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -59,32 +58,7 @@ function calculerDevis(): void
 {
     $demande = demande();
     $jour = jourDuFormulaire();
-    $erreurs = [];
-
-    // Les dates d'abord : certaines vérifications parcourent les nuits et en dépendent
-    $datesOk = Demande::verifierDate($demande, $jour) === 1;
-    if (!$datesOk) {
-        $erreurs[] = "Dates invalides : date inexistante, champ vide, arrivée dans le passé ou départ pas après l'arrivée.";
-    }
-
-    // Capacité : indépendante des dates, toujours vérifiée
-    if (Demande::verifierCapacite($demande) === 0) {
-        $erreurs[] = "Capacité insuffisante (ou bungalow inexistant).";
-    }
-
-    // Vérifications qui ont besoin de dates valides
-    if ($datesOk) {
-        if (Demande::verifierBesoinAdulte($demande) === 0) {
-            $erreurs[] = "Il faut au moins un adulte, et le séjour ne peut pas dépasser 30 nuits.";
-        }
-        if (!verifierDisponibilite($demande['id_bungalow'], $demande['arrivee'], $demande['depart'])) {
-            $erreurs[] = "Le bungalow n'est pas disponible sur cette période (réservation confirmée ou fermeture).";
-        }
-        $minimum = Devis::sejourInclus($demande);
-        if (count(Dates::nuits($demande['arrivee'], $demande['depart'])) < $minimum) {
-            $erreurs[] = "Séjour trop court : {$minimum} nuits minimum pour ces dates.";
-        }
-    }
+    $erreurs = Demande::controler($demande, $jour);
 
     if ($erreurs !== []) {
         page([
@@ -119,35 +93,50 @@ function calculerDevis(): void
                 ['Acompte', $devis['acompte']],
             ],
             'detail' => $devis['detail'],
-            'reservable' => false, // passera à true quand /reserver existera
+            'reservable' => true,
         ],
     ]);
 }
 
-function verifierDisponibilite(
-    int $bungalowId,
-    string $arrivee,
-    string $depart,
-    ?int $ignorerReservationId = null,
-    ?\PDO $db = null
-): bool {
-    $pdo = $db ?? Base::ouvrir();
-    $disponibilite = new Disponibilite($pdo);
+/** R15 : refait les contrôles et le devis, puis enregistre la réservation dans une transaction. */
+function reserverSejour(): void
+{
+    $demande = demande();
+    $jour = jourDuFormulaire();
 
-    return $disponibilite->estDisponible(
-        $bungalowId,
-        $arrivee,
-        $depart,
-        $ignorerReservationId
-    );
+    try {
+        $resultat = Reservation::reserver($demande, $jour);
+    } catch (Throwable $e) {
+        page([
+            'saisie' => $demande,
+            'message' => ['type' => 'erreur', 'texte' => 'Erreur pendant la réservation : ' . $e->getMessage()],
+        ]);
+        return;
+    }
+
+    if (!$resultat['ok']) {
+        page([
+            'saisie' => $demande,
+            'resultat' => ['erreurs' => $resultat['erreurs'], 'lignes' => [], 'detail' => [], 'reservable' => false],
+        ]);
+        return;
+    }
+
+    page([
+        'saisie' => $demande,
+        'message' => [
+            'type' => 'ok',
+            'texte' => 'Réservation n°' . $resultat['id'] . ' enregistrée. Acompte versé : '
+                . number_format($resultat['devis']['acompte'], 0, ',', ' ') . ' Ar.',
+        ],
+    ]);
 }
 
 Flight::route('GET /', fn () => page());
 Flight::route('POST /devis', fn () => calculerDevis());
+Flight::route('POST /reserver', fn () => reserverSejour());
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+//   POST /annuler/@id    annule une réservation (R13, R14) — en attente du binôme
 
 Flight::start();
