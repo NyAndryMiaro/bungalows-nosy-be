@@ -30,7 +30,8 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 ## Réponses aux questions
 
 1. 
-2. 
+2. Parce qu'une reservation compte les nuits, pas les journées : le client parti le matin ne dort plus là, donc le bungalow est vide / disponible.
+Exemple de la vie reelle: un client part le 14 janvier à 10 h, le client suivant arrive à 14 h pour la nuit du 14. Aucune nuit en commun, donc pas de conflit.
 
 ## Bogue le plus instructif
 
