@@ -18,9 +18,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 1 | 18/12 12h46 | 1 | Verification des dates (R1) | `def4f16` | | |
+| 2 | 18/12 12h59 | 1 | Verification de la capacite (R3)  | `76a1fa0` | | |
+| 3 | 18/12 13h21 | 1 | Verification de la presence d'un adulte pour les sejours de plus de 30 nuits | `bf35887` | | |
 
 ## Relectures croisées
 

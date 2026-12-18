@@ -19,8 +19,8 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
+| 1 | 13h28 | Claude Sonnet5.5 | Mettre les verifications des deux membres dans une meme fonction| gardée | | | |
+| 2 | 13h34 | Claude Sonnet5.5| Correction de bug dans les verifications de demande| Gardee | `57c47ba` | | |
 | 3 | | | | | | | |
 
 ## Bilan personnel (trois à cinq lignes)
