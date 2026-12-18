@@ -8,6 +8,7 @@ use Bungalows\Base;
 use Bungalows\Demande;
 use Bungalows\Disponibilite;
 use Bungalows\Devis;
+use Bungalows\Dates;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -78,6 +79,10 @@ function calculerDevis(): void
         }
         if (!verifierDisponibilite($demande['id_bungalow'], $demande['arrivee'], $demande['depart'])) {
             $erreurs[] = "Le bungalow n'est pas disponible sur cette période (réservation confirmée ou fermeture).";
+        }
+        $minimum = Devis::sejourInclus($demande);
+        if (count(Dates::nuits($demande['arrivee'], $demande['depart'])) < $minimum) {
+            $erreurs[] = "Séjour trop court : {$minimum} nuits minimum pour ces dates.";
         }
     }
 

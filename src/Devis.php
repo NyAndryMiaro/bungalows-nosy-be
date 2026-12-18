@@ -59,4 +59,31 @@ final class Devis
         // Basse : le reste (6 janvier → 30 avril, 1er → 14 décembre)
         return ['basse', 100];
     }
+
+        /**
+     * R7 : nombre minimal de nuits exigé pour ce séjour (l'exigence la plus forte s'applique).
+     *   5 nuits : au moins une nuit entre le 24 décembre et le 1er janvier (inclus)
+     *   3 nuits : sinon, au moins une nuit de haute saison
+     *   1 nuit  : sinon
+     * À appeler avec une demande dont les dates sont déjà validées.
+     */
+    public static function sejourInclus(array $demande): int
+    {
+        $minimum = 1;
+
+        foreach (Dates::nuits($demande['arrivee'], $demande['depart']) as $nuit) {
+            $md = Dates::lire($nuit)->format('m-d'); // mois-jour, indépendant de l'année
+
+            // Période des fêtes (à cheval sur deux années) : c'est le maximum, on s'arrête
+            if ($md >= '12-24' || $md <= '01-01') {
+                return 5;
+            }
+
+            if (self::saison($nuit)[0] === 'haute') {
+                $minimum = 3;
+            }
+        }
+
+        return $minimum;
+    }
 }

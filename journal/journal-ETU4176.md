@@ -21,8 +21,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 1 | 18/12 12h46 | 1 | Verification des dates (R1) | `def4f16` | | |
 | 2 | 18/12 12h59 | 1 | Verification de la capacite (R3)  | `76a1fa0` | | |
 | 3 | 18/12 13h21 | 1 | Verification de la presence d'un adulte pour les sejours de plus de 30 nuits | `bf35887` | | |
-| 4 | 18/12 14/12 | 2 | Prix par saison | `ba22ef9` | | |
-
+| 4 | 18/12 14h12 | 2 | Prix par saison | `ba22ef9` | | |
+| 5  |  18/12 14h23 | 2  |  Prix par weekend | `6de46ca` | | |
+| 6  |  18/12  | 2  |   | `` | | |
+ 
 ## Relectures croisées
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
