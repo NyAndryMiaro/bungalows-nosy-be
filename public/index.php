@@ -61,8 +61,10 @@ function calculerDevis(): void
         echo "Capacite insuffisante";
         return;
     }
-
-    var_dump($demande);
+    if(Demande::verifierBesoinAdulte($demande)== 0){
+        echo "Il faut un adulte pour les sejours de plus de 30 nuits";
+        return;
+    }
 
     Flight::render('devis');
 }

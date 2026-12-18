@@ -39,4 +39,14 @@ final class Demande
         }
         return 1;
     }
+
+    public static function verifierBesoinAdulte($demande) {
+        $nuits = Dates::nuits($demande['arrivee'], $demande['depart']);
+        if(sizeof($nuits) > 30 ){ 
+            if($demande['adultes'] == 0){
+                return 0; 
+            }
+        }
+        return 1;
+    }
 }
