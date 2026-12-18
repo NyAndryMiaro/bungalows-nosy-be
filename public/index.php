@@ -7,6 +7,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Demande;
 use Bungalows\Disponibilite;
+use Bungalows\Devis;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -88,10 +89,23 @@ function calculerDevis(): void
         return;
     }
 
-    // Tout est valide (le calcul du devis viendra ici plus tard)
+
+    $prix = Devis::prixSaison($demande);
+
     page([
         'saisie' => $demande,
-        'message' => ['type' => 'ok', 'texte' => 'Toutes les vérifications sont passées.'],
+        'message' => ['type' => 'ok', 'texte' => 'Demande acceptable.'],
+        'resultat' => [
+            'erreurs' => [],
+            'lignes' => [
+                ['Bungalow', $prix['bungalow']],
+                ['Séjour', $demande['arrivee'] . ' → ' . $demande['depart']],
+                ['Nombre de nuits', (string) count($prix['nuits'])],
+                ['Total des nuits (saisons)', $prix['total']],
+            ],
+            'detail' => [],
+            'reservable' => false, // passera à true quand /reserver existera
+        ],
     ]);
 }
 
