@@ -7,6 +7,8 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Demande;
 use Bungalows\Disponibilite;
+use Bungalows\Devis;
+use Bungalows\Dates;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -78,6 +80,10 @@ function calculerDevis(): void
         if (!verifierDisponibilite($demande['id_bungalow'], $demande['arrivee'], $demande['depart'])) {
             $erreurs[] = "Le bungalow n'est pas disponible sur cette période (réservation confirmée ou fermeture).";
         }
+        $minimum = Devis::sejourInclus($demande);
+        if (count(Dates::nuits($demande['arrivee'], $demande['depart'])) < $minimum) {
+            $erreurs[] = "Séjour trop court : {$minimum} nuits minimum pour ces dates.";
+        }
     }
 
     if ($erreurs !== []) {
@@ -88,10 +94,23 @@ function calculerDevis(): void
         return;
     }
 
-    // Tout est valide (le calcul du devis viendra ici plus tard)
+
+    $prix = Devis::prixSaison($demande);
+
     page([
         'saisie' => $demande,
-        'message' => ['type' => 'ok', 'texte' => 'Toutes les vérifications sont passées.'],
+        'message' => ['type' => 'ok', 'texte' => 'Demande acceptable.'],
+        'resultat' => [
+            'erreurs' => [],
+            'lignes' => [
+                ['Bungalow', $prix['bungalow']],
+                ['Séjour', $demande['arrivee'] . ' → ' . $demande['depart']],
+                ['Nombre de nuits', (string) count($prix['nuits'])],
+                ['Total des nuits (saisons)', $prix['total']],
+            ],
+            'detail' => [],
+            'reservable' => false, // passera à true quand /reserver existera
+        ],
     ]);
 }
 

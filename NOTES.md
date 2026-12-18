@@ -1,15 +1,15 @@
 # Notes du binôme
 
-**Binôme :** Prénom NOM (A) et Prénom NOM (B)
-**Groupe / classe :**
+**Binôme :** RAJAONSON Ny Andry Miaro (A) et RAKOTOBE JOELY Rova Hoambinintsoa Samoelina (B)
+**Groupe / classe :** P18
 
 ## Répartition du travail
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | A | B |
+| 2 | A | B |
+| 3 | A | B |
 
 ## Architecture choisie
 
@@ -29,7 +29,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Réponses aux questions
 
-1. 
+1. La condition unique qui couvre les 4 cas, deux reservation se chevauchent si l'arrive du premier est avant le depart du deuxieme et l'arrive du deuxieme  est avant le depart du premier
 2. Parce qu'une reservation compte les nuits, pas les journées : le client parti le matin ne dort plus là, donc le bungalow est vide / disponible.
 Exemple de la vie reelle: un client part le 14 janvier à 10 h, le client suivant arrive à 14 h pour la nuit du 14. Aucune nuit en commun, donc pas de conflit.
 
