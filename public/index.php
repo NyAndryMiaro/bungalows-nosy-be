@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Demande;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -49,8 +50,22 @@ function jourDuFormulaire(): string
     $jour = (string) (Flight::request()->data->jour ?: Flight::request()->query->jour);
     return $jour !== '' ? $jour : date('Y-m-d');
 }
+function calculerDevis(): void
+{
+    $demande = demande();
+    if(Demande::verifierDate($demande) == 0 ){
+        echo "Date inexistant/ champs vides/ date arrive est apres la date de depart";
+        return;
+    }
+    // Demande::verifierCapacite($demande);
+
+    var_dump($demande);
+
+    Flight::render('devis');
+}
 
 Flight::route('GET /', fn () => page());
+Flight::route('POST /devis', fn () => calculerDevis());
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus

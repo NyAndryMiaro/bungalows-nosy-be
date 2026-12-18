@@ -1,0 +1,36 @@
+<?php
+declare(strict_types=1);
+
+namespace Bungalows;
+
+use Bungalows\Dates;
+
+/**
+ * Outils de dates fournis aux étudiants. Toutes les dates sont des chaînes « AAAA-MM-JJ ».
+ */
+final class Demande
+{
+    public static function verifierDate($demande){
+        $arrivee = Dates::lire($demande['arrivee']);
+        $depart = Dates::lire($demande['depart']) ;
+        $ecart = Dates::ecartJours($demande['depart'], $demande['arrivee']);
+
+        if($arrivee == null){
+            return 0;
+        }
+        if( $depart == null){
+            return 0;
+        }
+        if($ecart > 0){
+            return 0;
+        }
+        return 1;
+    }
+
+    public static function verifierCapacite($demande){
+        $db = Base::ouvrir();
+        $query = 'SELECT * FROM bungalow WHERE id = '+ $demande['id_bungalow'];
+        $bungalow = $db->query('SELECT * FROM bungalow ')->fetchAll();
+        var_dump($bungalow);
+    }
+}
