@@ -8,6 +8,8 @@ use Bungalows\Base;
 use Bungalows\Demande;
 use Bungalows\Devis;
 use Bungalows\Reservation;
+use Bungalows\Dates;
+use Bungalows\Annulation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -132,9 +134,39 @@ function reserverSejour(): void
     ]);
 }
 
+/** Annule une réservation et affiche le détail dans la section « Résultat ». */
+function annulation($id): void
+{
+    $resultat = Annulation::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
+
+    if ($resultat['erreurs'] !== []) {
+        page(['resultat' => ['erreurs' => $resultat['erreurs'], 'lignes' => [], 'detail' => [], 'reservable' => false]]);
+        return;
+    }
+
+    page([
+        'message' => ['type' => 'ok', 'texte' => "Réservation n°{$id} annulée."],
+        'resultat' => [
+            'erreurs' => [],
+            'lignes' => [
+                ['Jours avant l\'arrivée', (string) $resultat['jours']],
+                ['Net de la réservation', $resultat['net']],
+                ['Déjà versé', $resultat['verse']],
+                ['Pénalité', $resultat['pourcentage'] . ' %'],
+                ['Montant de la pénalité', $resultat['penalite']],
+                ['Remboursement', $resultat['remboursement']],
+                ['Reste dû', $resultat['reste_du']],
+            ],
+            'detail' => [],
+            'reservable' => false,
+        ],
+    ]);
+}
+
 Flight::route('GET /', fn () => page());
 Flight::route('POST /devis', fn () => calculerDevis());
 Flight::route('POST /reserver', fn () => reserverSejour());
+Flight::route('POST /annuler/@id', fn($id) => annulation($id));
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /annuler/@id    annule une réservation (R13, R14) — en attente du binôme
