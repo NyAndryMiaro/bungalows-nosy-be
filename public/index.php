@@ -95,7 +95,11 @@ function calculerDevis(): void
     }
 
 
-    $prix = Devis::prixSaison($demande);
+    $devis = Devis::calculer($demande, $jour);
+    $libellesRemise = ['longue_duree' => 'longue durée', 'fidelite' => 'fidélité'];
+    $remiseTexte = $devis['remise_pct'] > 0
+        ? $libellesRemise[$devis['remise_type']] . ' (' . $devis['remise_pct'] . ' %)'
+        : 'aucune';
 
     page([
         'saisie' => $demande,
@@ -103,12 +107,18 @@ function calculerDevis(): void
         'resultat' => [
             'erreurs' => [],
             'lignes' => [
-                ['Bungalow', $prix['bungalow']],
+                ['Bungalow', $devis['bungalow']],
                 ['Séjour', $demande['arrivee'] . ' → ' . $demande['depart']],
-                ['Nombre de nuits', (string) count($prix['nuits'])],
-                ['Total des nuits (saisons)', $prix['total']],
+                ['Nombre de nuits', (string) $devis['nombre_nuits']],
+                ['Sous-total', $devis['sous_total']],
+                ['Remise', $remiseTexte],
+                ['Montant de la remise', $devis['remise']],
+                ['Net', $devis['net']],
+                ['Taxe de séjour', $devis['taxe']],
+                ['Total', $devis['total']],
+                ['Acompte', $devis['acompte']],
             ],
-            'detail' => [],
+            'detail' => $devis['detail'],
             'reservable' => false, // passera à true quand /reserver existera
         ],
     ]);

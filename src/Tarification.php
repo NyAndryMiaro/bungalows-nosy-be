@@ -90,13 +90,25 @@ final class Tarification
         return max(0, $sousTotal - $montantRemise) + $taxeSejour;
     }
 
-    public static function acompte(int $total): int
+    /**
+     * R12 : acompte de 30 % du net, arrondi au millier d'ariary supérieur, sans dépasser le net.
+     * Si l'arrivée est dans moins de 7 jours (à la date du jour), le net entier est exigé.
+     */
+    public static function acompte(int $net, string $jour, string $arrivee): int
     {
-        if ($total <= 0) {
+        if ($net <= 0) {
             return 0;
         }
 
-        return self::arrondirDivision($total * 30, 100);
+        if (Dates::ecartJours($jour, $arrivee) < 7) {
+            return $net;
+        }
+
+        // 30 % du net = net * 30 / 100, arrondi au millier supérieur :
+        // on divise net * 30 par 100 000 et on prend le quotient supérieur, puis * 1000.
+        $milliers = intdiv($net * 30 + 99999, 100000);
+
+        return min($net, $milliers * 1000);
     }
 
     public static function solde(int $total, int $acompte): int

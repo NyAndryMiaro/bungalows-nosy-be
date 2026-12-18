@@ -3,8 +3,61 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use PDO;
+
 final class Devis
 {
+    /**
+     * Devis complet d'une demande valide (R5, R6, R8 à R12).
+     *
+     * @return array{bungalow: string, nuits: array, detail: array, nombre_nuits: int,
+     *               sous_total: int, remise_type: string, remise_pct: int, remise: int,
+     *               net: int, taxe: int, total: int, acompte: int}
+     */
+    public static function calculer(array $demande, string $jour, ?PDO $db = null): array
+    {
+        $pdo = $db ?? Base::ouvrir();
+        $prix = self::prixSaison($demande);
+        $nombreNuits = count($prix['nuits']);
+        $sousTotal = $prix['total'];
+
+        $detail = [];
+        $hauteSaison = false;
+        foreach ($prix['nuits'] as [$nuit, $saison, $pctSaison, $prixNuit, $pctWeekend]) {
+            $detail[] = [$nuit, $prixNuit];
+            if ($saison === 'haute') {
+                $hauteSaison = true;
+            }
+        }
+
+        // R8 et R9 : les deux remises possibles, puis R10 : une seule, la plus forte.
+        $pctLongueDuree = Tarification::remiseLongueDureePct($nombreNuits);
+        $fidelite = new Fidelite($pdo);
+        $pctFidelite = $fidelite->pourcentageApplicable((string) ($demande['email'] ?? ''), $jour, $hauteSaison);
+        [$remiseType, $remisePct] = Tarification::meilleureRemise($pctLongueDuree, $pctFidelite);
+        $remise = Tarification::montantRemise($sousTotal, $remisePct);
+
+        $net = $sousTotal - $remise;
+        $taxe = Tarification::taxeSejour((int) $demande['adultes'], $nombreNuits);
+        $total = Tarification::totalSejour($sousTotal, $remise, $taxe);
+        $acompte = Tarification::acompte($net, $jour, (string) $demande['arrivee']);
+
+        return [
+            'bungalow' => $prix['bungalow'],
+            'nuits' => $prix['nuits'],
+            'detail' => $detail,
+            'nombre_nuits' => $nombreNuits,
+            'sous_total' => $sousTotal,
+            'remise_type' => $remiseType,
+            'remise_pct' => $remisePct,
+            'remise' => $remise,
+            'net' => $net,
+            'taxe' => $taxe,
+            'total' => $total,
+            'acompte' => $acompte,
+        ];
+    }
+
     /**
      * R5 + R6 : prix de chaque nuit selon la saison et le week-end (sans remise pour l'instant).
      * Retourne ['bungalow' => nom, 'nuits' => [[nuit, saison, % saison, prix, % week-end], ...], 'total' => int].
