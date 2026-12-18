@@ -2,7 +2,7 @@
 
 **Nom et prénom :** RAJAONSON Ny Andry Miaro
 **Numéro étudiant :** ETU4176
-**Binôme avec :** RAKOTOBE JOELY Rova Hoambinintsoa Samoelina (ETU4176)
+**Binôme avec :** RAKOTOBE JOELY Rova Hoambinintsoa Samoelina (ETU3883)
 
 ## Règle
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Disponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -48,6 +49,24 @@ function jourDuFormulaire(): string
 {
     $jour = (string) (Flight::request()->data->jour ?: Flight::request()->query->jour);
     return $jour !== '' ? $jour : date('Y-m-d');
+}
+
+function verifierDisponibilite(
+    int $bungalowId,
+    string $arrivee,
+    string $depart,
+    ?int $ignorerReservationId = null,
+    ?\PDO $db = null
+): bool {
+    $pdo = $db ?? Base::ouvrir();
+    $disponibilite = new \Bungalows\Disponibilite($pdo);
+
+    return $disponibilite->estDisponible(
+        $bungalowId,
+        $arrivee,
+        $depart,
+        $ignorerReservationId
+    );
 }
 
 Flight::route('GET /', fn () => page());
