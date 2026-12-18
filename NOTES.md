@@ -39,6 +39,8 @@ Exemple de la vie reelle: un client part le 14 janvier à 10 h, le client suivan
 
 3. `Non cumulable (R10)` : la remise existe bien pour le client, mais on ne peut pas l'additionner à une autre remise ; on garde seulement la plus forte (en C, fidélité 8 % est écartée au profit de longue durée 10 %).
 
+4. Parce que R11 plafonne la taxe de séjour aux 7 premières nuits (les nuits au-delà ne comptent pas). Avec 2 adultes : 2 000 × 2 × 7 = 28 000 Ar.
+
 `Non applicable (R9)` : les conditions d'activation ne sont pas réunies, donc la remise ne se déclenche même pas (en E, au moins une nuit est en haute saison, donc fidélité = 0 %).
 
 ## Bogue le plus instructif

@@ -74,30 +74,30 @@ final class Demande
         $pdo = $db ?? Base::ouvrir();
         $erreurs = [];
 
-        // Les dates d'abord : certaines vérifications parcourent les nuits et en dépendent
-        $datesOk = self::verifierDate($demande, $jour) === 1;
-        if (!$datesOk) {
-            $erreurs[] = "Dates invalides : date inexistante, champ vide, arrivée dans le passé ou départ pas après l'arrivée.";
+        // R1 : si une date est invalide, seul ce refus s'affiche (TP §2.4).
+        if (self::verifierDate($demande, $jour) === 0) {
+            return ["Dates invalides : date inexistante, champ vide, arrivée dans le passé ou départ pas après l'arrivée."];
         }
 
-        // Capacité : indépendante des dates, toujours vérifiée
+        // R3 et R4 : la capacité, l'adulte et la durée s'affichent ensemble s'ils se cumulent.
         if (self::verifierCapacite($demande, $pdo) === 0) {
             $erreurs[] = "Capacité insuffisante (ou bungalow inexistant).";
         }
+        if (self::verifierBesoinAdulte($demande) === 0) {
+            $erreurs[] = "Il faut au moins un adulte, et le séjour ne peut pas dépasser 30 nuits.";
+        }
+        if ($erreurs !== []) {
+            return $erreurs;
+        }
 
-        // Vérifications qui ont besoin de dates valides
-        if ($datesOk) {
-            if (self::verifierBesoinAdulte($demande) === 0) {
-                $erreurs[] = "Il faut au moins un adulte, et le séjour ne peut pas dépasser 30 nuits.";
-            }
-            $disponibilite = new Disponibilite($pdo);
-            if (!$disponibilite->estDisponible($demande['id_bungalow'], $demande['arrivee'], $demande['depart'])) {
-                $erreurs[] = "Le bungalow n'est pas disponible sur cette période (réservation confirmée ou fermeture).";
-            }
-            $minimum = Devis::sejourInclus($demande);
-            if (count(Dates::nuits($demande['arrivee'], $demande['depart'])) < $minimum) {
-                $erreurs[] = "Séjour trop court : {$minimum} nuits minimum pour ces dates.";
-            }
+        // R2 et R7 : contrôlés seulement si la demande est valide ; les deux refus peuvent s'afficher ensemble.
+        $disponibilite = new Disponibilite($pdo);
+        if (!$disponibilite->estDisponible($demande['id_bungalow'], $demande['arrivee'], $demande['depart'])) {
+            $erreurs[] = "Le bungalow n'est pas disponible sur cette période (réservation confirmée ou fermeture).";
+        }
+        $minimum = Devis::sejourInclus($demande);
+        if (count(Dates::nuits($demande['arrivee'], $demande['depart'])) < $minimum) {
+            $erreurs[] = "Séjour trop court : {$minimum} nuits minimum pour ces dates.";
         }
 
         return $erreurs;

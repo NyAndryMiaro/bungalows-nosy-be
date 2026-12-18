@@ -168,7 +168,4 @@ Flight::route('POST /devis', fn () => calculerDevis());
 Flight::route('POST /reserver', fn () => reserverSejour());
 Flight::route('POST /annuler/@id', fn($id) => annulation($id));
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /annuler/@id    annule une réservation (R13, R14) — en attente du binôme
-
 Flight::start();
