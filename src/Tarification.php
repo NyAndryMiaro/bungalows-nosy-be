@@ -81,4 +81,27 @@ final class Tarification
         return 2000 * $adultes * $nuitsTaxables;
     }
 
+    public static function totalSejour(int $sousTotal, int $montantRemise, int $taxeSejour): int
+    {
+        if ($sousTotal < 0 || $montantRemise < 0 || $taxeSejour < 0) {
+            throw new InvalidArgumentException("Les montants doivent être positifs ou nuls.");
+        }
+
+        return max(0, $sousTotal - $montantRemise) + $taxeSejour;
+    }
+
+    public static function acompte(int $total): int
+    {
+        if ($total <= 0) {
+            return 0;
+        }
+
+        return self::arrondirDivision($total * 30, 100);
+    }
+
+    public static function solde(int $total, int $acompte): int
+    {
+        return max(0, $total - $acompte);
+    }
+
 }
